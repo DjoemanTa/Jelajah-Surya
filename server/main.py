@@ -1,10 +1,13 @@
+import os
 import sqlite3
 from pathlib import Path
 from fastapi import FastAPI, HTTPException
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 app = FastAPI()
-DB = Path(__file__).with_name("skor.db")
+ROOT = Path(__file__).parent.parent
+DB = Path("/tmp/skor.db") if os.getenv("VERCEL") else Path(__file__).with_name("skor.db")
 
 SOAL = [
     ("Planet terbesar?", ["Saturnus", "Jupiter", "Neptunus"], 1),
@@ -40,5 +43,6 @@ def jawab(k: Kiriman):
 def skor():
     with db() as c:
         return c.execute("SELECT nama, nilai FROM skor ORDER BY nilai DESC LIMIT 5").fetchall()
-      from fastapi.staticfiles import StaticFiles
-app.mount("/", StaticFiles(directory=Path(__file__).parent.parent / "dist", html=True))
+
+if (ROOT / "dist").exists():
+    app.mount("/", StaticFiles(directory=ROOT / "dist", html=True))
